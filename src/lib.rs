@@ -220,6 +220,12 @@ impl State {
         if self.playback.duration_ms > 0 { moved.min(self.playback.duration_ms) } else { moved }
     }
 
+    /// The song the player bar shows: the one playing, or while idle the queue's current one, as Noctorium's own bar does.
+    pub fn current(&self) -> Option<&Track> {
+        let queued = usize::try_from(self.queue.current_index).ok().and_then(|i| self.queue.tracks.get(i));
+        self.playback.track.as_ref().or(queued)
+    }
+
     /// Whether this song is liked, by the key Noctorium keeps for it.
     pub fn is_liked(&self, track: &Track) -> bool {
         like_key(&track.provider, &track.id).is_some_and(|k| self.likes.keys.contains(&k))

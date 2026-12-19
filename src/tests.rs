@@ -54,6 +54,18 @@ fn the_state_is_what_the_parts_said() {
 }
 
 #[test]
+fn while_idle_the_current_song_is_the_queues() {
+    let mut state = State::default();
+    state.apply(&News::Part("queue".into(), json!({"tracks": [{"key": "a"}, {"key": "b"}], "currentIndex": 1})));
+    assert_eq!(state.current().map(|t| t.key.as_str()), Some("b"));
+    state.apply(&News::Part("playback".into(), json!({"status": "playing", "track": {"key": "c"}})));
+    assert_eq!(state.current().map(|t| t.key.as_str()), Some("c"));
+    state.apply(&News::Part("queue".into(), json!({"tracks": [], "currentIndex": -1})));
+    state.apply(&News::Part("playback".into(), json!({"status": "idle"})));
+    assert!(state.current().is_none());
+}
+
+#[test]
 fn the_position_moves_on_only_while_playing() {
     let mut state = State::default();
     let playing = |status: &str| News::Part("playback".into(), json!({"status": status, "positionMs": 1000, "durationMs": 1500}));
