@@ -138,6 +138,7 @@ fn what_noctorium_says_is_read() {
 /// Against a running Noctorium: `NOCTORIUM_ADDRESS=… cargo test -- --ignored`.
 #[test]
 #[ignore]
+#[cfg(feature = "connect")]
 fn parts_come_from_noctorium() {
     let address = address(std::env::var("NOCTORIUM_ADDRESS").ok()).expect("NOCTORIUM_ADDRESS");
     let (tell, heard) = channel();

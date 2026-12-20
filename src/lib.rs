@@ -8,10 +8,16 @@ use parts::*;
 use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
 use std::collections::HashMap;
+#[cfg(feature = "connect")]
 use std::net::TcpStream;
+#[cfg(feature = "connect")]
 use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+#[cfg(feature = "connect")]
+use std::time::Duration;
+use std::time::{SystemTime, UNIX_EPOCH};
+#[cfg(feature = "connect")]
 use tungstenite::stream::MaybeTlsStream;
+#[cfg(feature = "connect")]
 use tungstenite::{Message, WebSocket};
 
 /// What a front-end says when it was not opened by Noctorium.
@@ -60,11 +66,14 @@ pub enum News {
     Lost,
 }
 
-/// The connection to Noctorium, kept by a thread of its own; dropped, the thread ends.
+/// The connection to Noctorium, kept by a thread of its own; dropped, the thread ends. Only with the `connect`
+/// feature (the default): a front-end drawn in WebAssembly reads the parts and leaves the connection to its host.
+#[cfg(feature = "connect")]
 pub struct Client {
     commands: Sender<Value>,
 }
 
+#[cfg(feature = "connect")]
 impl Client {
     /// Connects to `address` (from [address]), calling `tell` on that thread with everything Noctorium says.
     pub fn connect(address: &str, tell: impl Fn(News) + Send + 'static) -> Client {
@@ -106,6 +115,7 @@ impl Client {
 }
 
 /// Reads and writes until the connection goes (true) or the client does (false).
+#[cfg(feature = "connect")]
 fn keep(mut socket: WebSocket<MaybeTlsStream<TcpStream>>, commands: &Receiver<Value>, tell: &impl Fn(News)) -> bool {
     if let MaybeTlsStream::Plain(stream) = socket.get_ref() {
         let _ = stream.set_read_timeout(Some(Duration::from_millis(50)));
