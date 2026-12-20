@@ -240,6 +240,26 @@ impl State {
     }
 }
 
+/// A song as the wire sends it (`WTrack`), for the commands that take a `track`.
+pub fn track_json(track: &Track) -> Value {
+    let artists = |list: &[Artist]| list.iter().map(|a| json!({ "id": a.id, "name": a.name, "provider": a.provider })).collect::<Vec<_>>();
+    let album = track.album.as_ref().map(|a| {
+        json!({ "id": a.id, "title": a.title, "artists": artists(&a.artists), "provider": a.provider, "artworkUrl": a.artwork_url })
+    });
+    json!({
+        "key": track.key,
+        "provider": track.provider,
+        "id": track.id,
+        "title": track.title,
+        "artists": artists(&track.artists),
+        "artistLine": track.artist_line,
+        "album": album,
+        "durationMs": track.duration_ms,
+        "artworkUrl": track.artwork_url,
+        "sourceUrl": track.source_url,
+    })
+}
+
 /// The key a like is kept under, as Base's likeKeyOf.
 pub fn like_key(provider: &str, id: &str) -> Option<String> {
     let prefix = match provider {

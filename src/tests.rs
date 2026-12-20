@@ -41,6 +41,15 @@ fn every_fixture_reads_as_its_type() {
 }
 
 #[test]
+fn a_song_sent_back_reads_as_the_same_song() {
+    let queue: Queue = strictly("queue");
+    for track in &queue.tracks {
+        let back: Track = serde_json::from_value(track_json(track)).unwrap();
+        assert_eq!(&back, track);
+    }
+}
+
+#[test]
 fn the_state_is_what_the_parts_said() {
     let mut state = State::default();
     for name in ["playback", "queue", "home", "library", "settings"] {
