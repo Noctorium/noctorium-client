@@ -36,6 +36,7 @@ pub fn address(given: Option<String>) -> Result<String, String> {
 }
 
 /// The page's connection, from the address with its key: `http://127.0.0.1:7320/?key=k` → `ws://127.0.0.1:7320/api/live?key=k`.
+#[cfg(any(feature = "connect", test))]
 fn live_address(address: &str) -> Option<String> {
     let mut url = url::Url::parse(address).ok()?;
     url.set_scheme("ws").ok()?;
