@@ -25,3 +25,6 @@ jobs:
         env:
           NOCTORIUM_FIXTURES: ${{ github.workspace }}/base/web/fixtures
       - run: cargo clippy --all-targets -- -D warnings
+      # Tauri's screens use the types in WebAssembly, without the connection.
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo clippy --no-default-features --target wasm32-unknown-unknown -- -D warnings

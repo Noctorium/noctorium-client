@@ -14,6 +14,7 @@ use std::net::TcpStream;
 use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
 #[cfg(feature = "connect")]
 use std::time::Duration;
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::{SystemTime, UNIX_EPOCH};
 #[cfg(feature = "connect")]
 use tungstenite::stream::MaybeTlsStream;
@@ -178,7 +179,7 @@ pub struct State {
     pub connect: Connect,
     pub raw: HashMap<String, Value>,
     /// This computer's clock when [playback] came, to move its position on between messages.
-    playback_came: Option<SystemTime>,
+    playback_came: Option<u64>,
 }
 
 fn read<T: DeserializeOwned + Default>(data: &Value) -> T {
@@ -194,7 +195,7 @@ impl State {
                 match name.as_str() {
                     "playback" => {
                         self.playback = read(data);
-                        self.playback_came = Some(SystemTime::now());
+                        self.playback_came = Some(now_ms());
                     }
                     "queue" => self.queue = read(data),
                     "home" => self.home = read(data),
@@ -225,7 +226,7 @@ impl State {
         if self.playback.status != "playing" {
             return said;
         }
-        let since = self.playback_came.and_then(|t| t.elapsed().ok()).map_or(0, |d| d.as_millis() as u64);
+        let since = self.playback_came.map_or(0, |t| now_ms().saturating_sub(t));
         let moved = said + since;
         if self.playback.duration_ms > 0 { moved.min(self.playback.duration_ms) } else { moved }
     }
@@ -290,6 +291,10 @@ pub fn like_key(provider: &str, id: &str) -> Option<String> {
 
 /// Milliseconds since 1970 on this computer, the clock Noctorium's `at` is in.
 pub fn now_ms() -> u64 {
+    // SystemTime panics in a browser's WebAssembly; the page's clock instead.
+    #[cfg(target_arch = "wasm32")]
+    return js_sys::Date::now() as u64;
+    #[cfg(not(target_arch = "wasm32"))]
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 
