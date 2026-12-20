@@ -1,3 +1,5 @@
+> **Moved.** This is now [`client/`](https://github.com/Noctorium/noctorium-frontends/tree/main/client) in [noctorium-frontends](https://github.com/Noctorium/noctorium-frontends), with its history. This repository is archived; its builds are in [noctorium-frontend-builds](https://github.com/Noctorium/noctorium-frontend-builds/releases).
+
 # noctorium-client
 
 Noctorium's wire for the Rust front-ends (Noctorium Rust, GTK, Tauri, Overlay): the connection to the player page's
